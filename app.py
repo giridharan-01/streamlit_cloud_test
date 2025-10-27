@@ -1,30 +1,44 @@
-import os
 import streamlit as st
-from langchain.chat_models import ChatOpenAI
-from langchain.schema import HumanMessage, SystemMessage
+import google.generativeai as genai
+api_key = "AIzaSyAFURENe6v2S7Cc-Y60dlpphiQXlur_H4U"
+# --- Streamlit App Configuration ---
+st.set_page_config(page_title="Chat with Gemini", page_icon="💬", layout="centered")
 
-# Load your API key
-api_key = os.getenv("OPENAI_API_KEY")
-if not api_key:
-    st.error("❌ OPENAI_API_KEY not found. Add it to Streamlit secrets or environment variables.")
+# --- Title and Description ---
+st.title("💬 Chat with Gemini")
+st.write("Ask me anything powered by Google Gemini AI")
+
+# --- API Key Setup ---
+# api_key = st.text_input("🔑 Enter your Gemini API Key", type="password")
+
+if api_key:
+    genai.configure(api_key=api_key)
+    model = genai.GenerativeModel("gemini-2.5-flash-lite")
+
+    # Initialize chat session in Streamlit session state
+    if "chat" not in st.session_state:
+        st.session_state.chat = model.start_chat(history=[])
+
+    # Display chat history
+    for msg in st.session_state.chat.history:
+        role = "🧑 You" if msg.role == "user" else "🤖 Gemini"
+        with st.chat_message(role):
+            st.markdown(msg.parts[0].text)
+
+    # Input box for user's message
+    user_input = st.chat_input("Type your message...")
+
+    if user_input:
+        # Add user message
+        st.chat_message("🧑 You").markdown(user_input)
+        st.session_state.chat.send_message(user_input)
+
+        # Get Gemini's reply
+        response = st.session_state.chat.last
+        reply_text = response.parts[0].text
+
+        # Display reply
+        with st.chat_message("🤖 Gemini"):
+            st.markdown(reply_text)
 else:
-    st.success("✅ API key loaded successfully.")
-
-# Streamlit UI
-st.title("💬 GPT-4 Mini Chatbot with LangChain")
-
-user_input = st.text_input("Ask me anything:")
-
-if user_input and api_key:
-    # Initialize the LLM
-    model = ChatOpenAI(model="gpt-4-mini", openai_api_key=api_key)
-
-    # Create messages
-    messages = [
-        SystemMessage(content="You are a helpful assistant."),
-        HumanMessage(content=user_input)
-    ]
-
-    # Generate response
-    response = model(messages)
-    st.write(response.content)
+    st.warning("Please enter your Gemini API key above to start chatting.")
