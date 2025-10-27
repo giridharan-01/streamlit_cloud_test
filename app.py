@@ -1,6 +1,7 @@
 import streamlit as st
 import google.generativeai as genai
-api_key = "AIzaSyAFURENe6v2S7Cc-Y60dlpphiQXlur_H4U"
+import os
+api_key = os.getenv("api_key")
 # --- Streamlit App Configuration ---
 st.set_page_config(page_title="Chat with Gemini", page_icon="💬", layout="centered")
 
